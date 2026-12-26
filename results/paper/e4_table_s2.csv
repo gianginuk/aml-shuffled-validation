@@ -1,0 +1,10 @@
+Features,Model,t=10-19,t=20-29,t=30-39,t=40-49
+full,Logistic,0.972,0.859,0.89,0.891
+full,Random Forest,0.995,0.863,0.991,0.935
+full,XGBoost,0.996,0.906,0.992,0.948
+tx_nb,Logistic,0.921,0.843,0.833,0.863
+tx_nb,Random Forest,0.984,0.948,0.87,0.907
+tx_nb,XGBoost,0.99,0.899,0.929,0.923
+tx,Logistic,0.828,0.784,0.661,0.811
+tx,Random Forest,0.974,0.915,0.882,0.876
+tx,XGBoost,0.982,0.887,0.903,0.882

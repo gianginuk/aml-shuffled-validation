@@ -2,15 +2,15 @@
 
 Code and results for the working paper by **Giang Ha** (Ulster University Business School).
 
-The paper compares shuffled five-fold cross-validation with walk-forward validation on the 46,564 labelled transactions of the Elliptic Bitcoin dataset (time steps 1 to 49; evaluation on t = 10 to 49) for logistic regression, Random Forest, XGBoost and the tabular foundation model TabPFN-3.5. It then isolates the effect of future information with matched-size training sets (E1), measures the cost of label delay with a random-removal control (E2) and tests graph-degree features (E3).
+The paper compares shuffled five-fold cross-validation with walk-forward validation on the 46,564 labelled transactions of the Elliptic Bitcoin dataset (time steps 1 to 49; evaluation on t = 10 to 49) for logistic regression, Random Forest, XGBoost and the tabular foundation model TabPFN-3.5. It then isolates the effect of future information with matched-size training sets (E1), measures the cost of label delay with a random-removal control (E2), tests graph-degree features (E3), and repeats the baseline with backward-looking feature sets to bound the look-ahead that remains in the supplied features (E4).
 
-> **Paper:** SSRN link to be added · **Archived code:** Zenodo DOI to be added
+> **Paper:** [SSRN working paper](https://ssrn.com/abstract=7764398) · **Archived code:** [doi.org/10.5281/zenodo.24545802](https://doi.org/10.5281/zenodo.24545802)
 
 ## Repository layout
 
 ```
 src/amlval/            shared code: data loading, model configurations, metrics
-experiments/           one script per experiment (E0 to E3)
+experiments/           one script per experiment (E0 to E4)
 analysis/              scripts that turn experiment outputs into the paper's tables and figures
 results/paper/         the result files behind the published tables (archived outputs)
 results/               outputs of your own runs are written here
@@ -29,6 +29,7 @@ data/                  the data are downloaded here on first use (not committed)
 | Table 4, Table 5, Figure 1 (E1) | `experiments/e1_future_information.py` | `analysis/e1_tables.py` | `results/paper/e1_rows.csv` |
 | Table 6, Table 7, Table S1, Figures 2 and 3 (E2) | `experiments/e2_label_delay.py` | `analysis/e2_tables.py` | `results/paper/e2_rows.csv` |
 | Table 8, Table 9 (E3) | `experiments/e3_graph_degree.py` | (same script) | written to `results/e3_*.csv` |
+| Table 10, Table S2 (E4, backward-looking features) | `experiments/e4_feature_scope.py` | `analysis/e4_tables.py` | `results/paper/e4_table.csv`, `results/paper/e4_by_window.csv`, `results/paper/e4_table_s2.csv` |
 
 The tables and figures can be rebuilt from the archived results without rerunning any model:
 
@@ -84,7 +85,13 @@ python analysis/e2_tables.py
 
 # E3: graph degree features (Random Forest, about 10 minutes on 2 CPU cores without B)
 python experiments/e3_graph_degree.py
+
+# E4: backward-looking feature benchmark (classical models, about 40 minutes on 2 CPU cores)
+python experiments/e4_feature_scope.py
+python analysis/e4_tables.py
 ```
+
+The E4 prediction files (`results/e4_predictions/*.npz`) are not in the repository (they are listed in `.gitignore`, like the E0 predictions), so `analysis/e4_tables.py` can only rebuild Table 10 and Table S2 after `experiments/e4_feature_scope.py` has been run, which takes about 40 minutes on 2 CPU cores. The archived outputs of that run are in `results/paper/e4_table.csv`, `e4_by_window.csv` and `e4_table_s2.csv`, so the published numbers can be checked against them without rerunning anything.
 
 Scripts save progress as they go and skip finished steps on a rerun. Models that need a GPU (TabPFN) can be run on Kaggle with the same scripts: copy the repository into a notebook, add `TABPFN_TOKEN` as a secret, and copy the files written to `results/` back into `results/` here before running the analysis scripts.
 
@@ -109,7 +116,8 @@ Shuffled cross-validation uses `StratifiedKFold(n_splits=5, shuffle=True, random
   - E1: the scripts draw exactly the same training samples as the original runs, and Random Forest and XGBoost reproduce the archived AUC and AP of each draw exactly; logistic regression agrees to within 0.001.
   - E2: the delay and control arms select exactly the same training transactions as the archived runs, and logistic regression AUCs agree to within 0.001.
   - E3: constructions A, C and C2 reproduce Table 8 exactly, and construction A reproduces Table 9.
-- **Features contain test-period information.** As discussed in the paper (Šafář et al., 2026), the supplied features are address-level aggregates and were standardised on the whole sample. The walk-forward estimates therefore remove look-ahead through the validation design but not through the features, and should be read as upper bounds on deployable performance.
+  - E4 (version 2 of the paper) was run in a CPU-only environment (Python 3.13.18, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.6.1, XGBoost 3.4.1). Its full feature set reproduces the Random Forest and XGBoost rows of Tables 1 and 2 exactly, including the bootstrap intervals; logistic regression agrees to within 0.001 (walk-forward AP 0.551 against 0.550 in Table 1), for the SciPy solver reason given above.
+- **Features contain test-period information.** As discussed in the paper (Šafář et al., 2026), the supplied features are address-level aggregates and were standardised on the whole sample. The walk-forward estimates therefore remove look-ahead through the validation design but not through the features, and should be read as upper bounds on deployable performance. E4 (paper Section 4.5) bounds the remaining feature-level look-ahead by repeating E0 with the 20 transaction-scoped features only (`feat_1` to `feat_20`), and with those features plus the 72 neighbour aggregates (`feat_94` to `feat_165`).
 
 ## Licence
 

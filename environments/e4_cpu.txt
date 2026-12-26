@@ -1,0 +1,8 @@
+# Environment 4 (cloud workspace, CPU only, no GPU)
+# Used for: E4, the backward-looking feature benchmark (paper Section 4.5, Table 10 and Table S2).
+python==3.13.18
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.6.1
+xgboost==3.4.1

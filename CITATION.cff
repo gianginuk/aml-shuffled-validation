@@ -6,8 +6,8 @@ authors:
   - family-names: Ha
     given-names: Giang
     affiliation: "Ulster University Business School"
-version: 1.0.0
-date-released: 2026-11-26
+version: 1.1.0
+date-released: 2026-12-18
 license: MIT
 keywords:
   - cryptocurrency
@@ -26,4 +26,5 @@ preferred-citation:
   institution:
     name: "Ulster University Business School"
   year: 2026
-  notes: "Working paper, version 1"
+  notes: "Working paper, version 2"
+  url: "https://ssrn.com/abstract=7764398"
