@@ -3,6 +3,7 @@ data/*.parquet
 data/*.csv
 # per-run model predictions (large); archived summaries live in results/paper/
 results/e0_predictions/
+results/e4_predictions/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
